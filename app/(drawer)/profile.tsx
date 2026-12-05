@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
   Image,
 } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { getData, removeData } from "../../src/services/storageService";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
@@ -16,9 +16,9 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL;
 export default function Profile() {
   const [usuario, setUsuario] = useState<any>(null);
   const [perfil, setPerfil] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); const [conteos, setConteos] = useState({ postulaciones: 0, entrevistas: 0, chats: 0 });
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const cargar = async () => {
       const u = await getData("usuario");
       setUsuario(u);
@@ -28,15 +28,14 @@ export default function Profile() {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
-        setPerfil(data);
+        setPerfil(data); const contar = async (ruta: string) => { try { const r = await fetch(`${API_URL}${ruta}`, { headers: { Authorization: `Bearer ${token}` } }); const d = await r.json(); return Array.isArray(d) ? d.length : 0; } catch { return 0; } }; setConteos({ postulaciones: await contar("/api/postulaciones/mis-postulaciones"), entrevistas: await contar("/api/entrevistas/mis-entrevistas"), chats: await contar("/api/chats") });
       } catch (error) {
         console.error("Error cargando perfil", error);
       } finally {
         setLoading(false);
       }
     };
-    cargar();
-  }, []);
+    cargar(); }, []));
 
   const cerrarSesion = async () => {
     await removeData("token");
@@ -75,17 +74,17 @@ export default function Profile() {
       {/* Stats */}
       <View style={styles.stats}>
         <View style={styles.statItem}>
-          <Text style={styles.statNum}>1</Text>
+          <Text style={styles.statNum}>{conteos.postulaciones}</Text>
           <Text style={styles.statLabel}>Postulaciones</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statItem}>
-          <Text style={styles.statNum}>0</Text>
+          <Text style={styles.statNum}>{conteos.entrevistas}</Text>
           <Text style={styles.statLabel}>Entrevistas</Text>
         </View>
         <View style={styles.statDivider} />
         <View style={styles.statItem}>
-          <Text style={styles.statNum}>1</Text>
+          <Text style={styles.statNum}>{conteos.chats}</Text>
           <Text style={styles.statLabel}>Chats</Text>
         </View>
       </View>

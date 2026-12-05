@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { getData } from "../../src/services/storageService";
 
 // URL base del backend, definida en las variables de entorno de Expo
@@ -55,9 +55,7 @@ export default function Postulaciones() {
   };
 
   // Carga inicial al abrir la pantalla
-  useEffect(() => {
-    cargar();
-  }, []);
+  useFocusEffect(useCallback(() => { cargar(); }, []));
 
   // Recarga la lista al tirar de la pantalla hacia abajo
   const onRefresh = () => {
