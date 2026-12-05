@@ -49,11 +49,11 @@ export default function DetalleVacante() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ id_vacante: id }),
+        body: JSON.stringify({ id_vacante: Number(id) }),
       });
       const data = await res.json();
       if (data.id_postulacion) {
-        Alert.alert("Exito", "Te has postulado correctamente a esta vacante.");
+        router.replace("/(drawer)/postulaciones" as any);
       } else {
         Alert.alert("Aviso", data.mensaje || "No se pudo postular");
       }
